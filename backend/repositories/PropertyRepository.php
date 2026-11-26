@@ -76,7 +76,7 @@ final class PropertyRepository extends BaseRepository
                 $params[":{$key}"] = (float)$f[$key];
             }
         }
-        if (!empty($f['rooms'])) {
+        if (isset($f['rooms']) && $f['rooms'] !== '') {
             $rooms = array_filter(explode(',', (string)$f['rooms']), 'strlen');
             $parts = [];
             foreach ($rooms as $i => $r) {

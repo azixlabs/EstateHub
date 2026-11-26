@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/playfair-display";
+@import "leaflet/dist/leaflet.css";
+
+/* ------------------------------------------------------------------
+   EstateHub — дизайн-токены
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-sand: #efece6;
+  --color-sand-deep: #e4dfd5;
+  --color-line: #e3dfd7;
+  --color-ink: #172d26;
+  --color-ink-soft: #2b4139;
+  --color-forest: #285b48;
+  --color-forest-deep: #1e4637;
+  --color-forest-soft: #e6eee9;
+  --color-gold: #b89b72;
+  --color-gold-soft: #f3ece1;
+  --color-muted: #747a76;
+  --color-danger: #a8443b;
+  --color-danger-soft: #f7e8e6;
+  --color-warning: #a8761f;
+  --color-warning-soft: #f8efdc;
+  --color-info: #3c5f86;
+  --color-info-soft: #e7edf4;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-soft: 0 1px 2px rgb(23 45 38 / 0.04), 0 8px 24px -12px rgb(23 45 38 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(23 45 38 / 0.05), 0 22px 44px -20px rgb(23 45 38 / 0.28);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-gold;
+  }
+  .display {
+    @apply font-display font-medium tracking-[-0.02em];
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-sand) 0px, #f6f4ef 120px, var(--color-sand) 240px);
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-sm;
+  }
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s var(--ease-out-soft);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Leaflet — приглушённая стилистика под палитру */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-sand);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+.leaflet-popup-content {
+  margin: 0;
+  width: 240px !important;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: #fff;
+  top: 6px;
+  right: 6px;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.eh-marker {
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -2px rgb(23 45 38 / 0.45);
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  display: inline-block;
+  transition: background 0.2s;
+}
+.eh-marker:hover,
+.eh-marker.is-active {
+  background: var(--color-forest);
+}
+.eh-marker.is-rent {
+  background: var(--color-gold);
+}
+.tile-muted {
+  filter: saturate(0.55) contrast(0.95) brightness(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
