@@ -1,0 +1,27 @@
+# Зависимости
+node_modules/
+backend/vendor/
+
+# Окружение
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Сборка Next.js
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# Загруженные пользователями файлы
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/.htaccess
+
+# Логи и системные файлы
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
