@@ -301,7 +301,7 @@ export function MapSection() {
       <SectionHeading
         eyebrow="Интерактивная карта"
         title={<span id="map-title">Объекты на карте города</span>}
-        description="Нажмите на метку, чтобы увидеть фотографию и стоимость. Зелёные метки — продажа, золотые — аренда."
+        description="Нажмите на метку, чтобы увидеть фотографию и стоимость. Тёмные метки — продажа, золотые — аренда."
         action={
           <Button asChild variant="outline">
             <Link href="/catalog?view=map">Открыть карту каталога</Link>
@@ -329,7 +329,7 @@ export function TestimonialsSection() {
         <div className="scrollbar-none -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {isLoading
             ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-60 min-w-[85%] rounded-md sm:min-w-0" />)
-            : data?.slice(0, 6).map((r, i) => (
+            : data?.slice(0, 5).map((r, i) => (
                 <Reveal key={r.id} delay={(i % 3) * 0.08} className={cn("min-w-[85%] snap-start sm:min-w-0", i === 0 && "lg:row-span-2")}>
                   <figure className={cn("flex h-full flex-col rounded-md bg-surface p-6 shadow-soft", i === 0 && "lg:bg-forest lg:text-white")}>
                     <Quote className={cn("size-7", i === 0 ? "text-gold" : "text-gold/70")} aria-hidden />

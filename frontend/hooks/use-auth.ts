@@ -33,7 +33,7 @@ export function homeForRole(role: Role): string {
 }
 
 export function useAuth() {
-  const { user, initializing, setSession, clear } = useAuthStore();
+  const { user, initializing, setSession, signOut } = useAuthStore();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -68,13 +68,13 @@ export function useAuth() {
     try {
       await authService.logout();
     } finally {
-      clear();
+      signOut();
       useFavoritesStore.getState().setAccountIds([]);
       queryClient.clear();
       toast.success("Вы вышли из аккаунта");
       router.push("/");
     }
-  }, [clear, queryClient, router]);
+  }, [signOut, queryClient, router]);
 
   return { user, initializing, isAuthenticated: !!user, login, register, logout };
 }

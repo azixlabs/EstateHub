@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { syncFavorites } from "@/hooks/use-auth";
 import { authService } from "@/services";
@@ -27,6 +28,15 @@ function AuthBootstrap() {
   return null;
 }
 
+/** После выхода и перехода на другую страницу защищённые разделы снова перенаправляют на /login. */
+function SignedOutReset() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (useAuthStore.getState().signedOut) useAuthStore.setState({ signedOut: false });
+  }, [pathname]);
+  return null;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
     () =>
@@ -48,6 +58,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <AuthBootstrap />
+      <SignedOutReset />
       {children}
       <Toaster
         position="bottom-right"

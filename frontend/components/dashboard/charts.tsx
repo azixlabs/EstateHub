@@ -85,7 +85,7 @@ export function RegistrationsChart({ data, height = 260 }: { data: { month: stri
           <XAxis dataKey="month" tickFormatter={monthLabel} {...axisProps} />
           <YAxis allowDecimals={false} {...axisProps} width={44} />
           <Tooltip content={<ChartTooltip labelFormat={monthLabel} />} cursor={{ fill: "rgba(23,45,38,0.05)" }} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: AXIS, paddingTop: 8 }} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} formatter={(value) => <span style={{ color: "#2B4139" }}>{value}</span>} />
           <Bar dataKey="visitors" name="Посетители" stackId="a" fill={SERIES[0]} stroke="#fff" strokeWidth={2} maxBarSize={36} />
           <Bar dataKey="realtors" name="Риелторы" stackId="a" fill={SERIES[1]} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={36} />
         </BarChart>

@@ -12,15 +12,15 @@ import type { Role } from "@/types";
  * здесь — только удобная навигация: редирект на вход или экран 403.
  */
 export function RequireRole({ roles, children }: { roles?: Role[]; children: ReactNode }) {
-  const { user, initializing } = useAuthStore();
+  const { user, initializing, signedOut } = useAuthStore();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!initializing && !user) {
+    if (!initializing && !user && !signedOut) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [initializing, user, router, pathname]);
+  }, [initializing, user, signedOut, router, pathname]);
 
   if (initializing || !user) {
     return (
