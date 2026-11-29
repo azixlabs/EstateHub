@@ -25,3 +25,7 @@ backend/uploads/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Кэш генерации материалов курсовой
+coursework/generation/cache/
+__pycache__/
