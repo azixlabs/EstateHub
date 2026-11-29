@@ -195,6 +195,21 @@ def build():
                     r.font.size = Pt(16)
                 if "системтах" in r.text:
                     r.text = r.text.replace("системтах", "системах")
+                if r.text == "студент(ка) ":
+                    r.text = "студент "
+                if r.text == "П":
+                    r.text = ""
+                if r.text == "КС-__-__":
+                    r.text = "ПКС-1-24"
+                if r.text == "_____ курса, ":
+                    r.text = "3 курса, "
+
+    names = iter(["Шекербеков Максат Бактыбекович", "Эрнистова А.Э."])
+    for sh in sorted([x for x in s1.shapes if x.has_text_frame], key=lambda x: x.left):
+        for p in sh.text_frame.paragraphs:
+            for r in p.runs:
+                if r.text == "Фамилия, имя, отчество":
+                    r.text = next(names)
 
     # ---------------- 2. Актуальность
     s = blank(prs)

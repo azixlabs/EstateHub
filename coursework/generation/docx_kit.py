@@ -17,6 +17,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 FONT = "Times New Roman"
 MONO = "Courier New"
+BASE = 14  # базовый кегль, переопределяется сборщиком
 
 
 def _set_run_font(run, name=FONT, size=14, bold=None, italic=None, color=None):
@@ -169,7 +170,8 @@ def setup_styles(doc):
 TOKEN = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
 
 
-def add_rich(par, text, size=14, font=FONT):
+def add_rich(par, text, size=None, font=FONT):
+    size = size or BASE
     for part in TOKEN.split(text):
         if not part:
             continue
@@ -399,8 +401,8 @@ def toc(doc, entries):
     def entry_par(level, text, page):
         p = doc.add_paragraph(style="EH TOC" if level == 1 else "EH TOC2")
         p.paragraph_format.tab_stops.add_tab_stop(tab_pos, alignment=2, leader=1)  # right, dots
-        _set_run_font(p.add_run(text), FONT, 14)
-        _set_run_font(p.add_run("\t" + str(page)), FONT, 14)
+        _set_run_font(p.add_run(text), FONT, BASE)
+        _set_run_font(p.add_run("\t" + str(page)), FONT, BASE)
         return p
 
     first = True
