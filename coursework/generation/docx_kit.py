@@ -178,7 +178,7 @@ def add_rich(par, text, size=None, font=FONT):
         if part.startswith("**"):
             _set_run_font(par.add_run(part[2:-2]), font, size, bold=True)
         elif part.startswith("`"):
-            _set_run_font(par.add_run(part[1:-1]), MONO, size - 2)
+            _set_run_font(par.add_run(part[1:-1]), font, size)
         else:
             _set_run_font(par.add_run(part), font, size)
 
@@ -281,7 +281,6 @@ def table(doc, headers, rows, widths_cm, size=11, align_center_cols=()):
         c = hdr.cells[i]
         c.width = Cm(widths_cm[i])
         c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        _cell_shading(c, "EFECE6")
         p = c.paragraphs[0]
         p.style = doc.styles["EH Cell"]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -316,11 +315,10 @@ def table(doc, headers, rows, widths_cm, size=11, align_center_cols=()):
 def code_block(doc, code, size=9):
     t = doc.add_table(rows=1, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    _table_borders(t, color="B8B2A7", size=4)
+    _table_borders(t, color="000000", size=4)
     c = t.rows[0].cells[0]
     c.width = Cm(16.4)
     _fix_grid(t, [16.4])
-    _cell_shading(c, "F8F7F4")
     lines = code.rstrip("\n").split("\n")
     first = True
     for ln in lines:

@@ -26,12 +26,12 @@ from docx.shared import Cm, Pt
 
 sys.path.insert(0, os.path.dirname(__file__))
 import docx_kit as K  # noqa: E402
-import report_content as RC  # noqa: E402
+import report_content_v3 as RC  # noqa: E402
 
 K.BASE = 12
 HERE = os.path.dirname(os.path.abspath(__file__))
 CW = os.path.dirname(HERE)
-TEMPLATE = os.path.join(HERE, "templates", "title_template.docx")
+TEMPLATE = os.path.join(HERE, "templates", "title_template_v3.docx")
 OUT_DOCX = os.path.join(CW, "EstateHub_Kursovaya.docx")
 OUT_PDF = os.path.join(CW, "EstateHub_Kursovaya.pdf")
 
@@ -61,6 +61,8 @@ def prepare_title(doc):
             r.font.name = "Times New Roman"
         elif "ПКС-_-__" in t:
             set_par_text(p, t.replace("ПКС-_-__", RC.GROUP).rstrip())
+        elif t.strip() == "Руководитель:":
+            set_par_text(p, "Проверила:")
         elif t.strip() == "Фамилия и инициалы.":
             set_par_text(p, RC.SUPERVISOR if surname_done else RC.STUDENT)
             surname_done = True
@@ -69,8 +71,9 @@ def prepare_title(doc):
     last_par = doc.paragraphs[-1]
     last_par._p.get_or_add_pPr().append(copy.deepcopy(sect))  # раздел 1 — титульный лист как в шаблоне
 
-    sec = doc.sections[-1]  # раздел 2 — основной текст
+    sec = doc.sections[-1]  # раздел 2 — аннотация, содержание, введение (без колонтитулов)
     setup_body_section(sec)
+    empty_header_footer(sec)
 
 
 def setup_body_section(sec, landscape=False):
@@ -89,7 +92,23 @@ def setup_body_section(sec, landscape=False):
     sec.different_first_page_header_footer = False
 
 
+def _fresh(hf):
+    """Отдельный (не связанный с предыдущим разделом) пустой колонтитул."""
+    hf.is_linked_to_previous = True
+    hf.is_linked_to_previous = False
+
+
+def empty_header_footer(sec):
+    for hf in (sec.header, sec.footer):
+        _fresh(hf)
+        for p in hf.paragraphs:
+            for r in list(p.runs):
+                r._r.getparent().remove(r._r)
+
+
 def make_header_footer(sec):
+    _fresh(sec.header)
+    _fresh(sec.footer)
     hdr = sec.header
     hdr.is_linked_to_previous = False
     hp = hdr.paragraphs[0]
@@ -272,7 +291,6 @@ def build(page_numbers=None, stats=None):
     doc = Document(TEMPLATE)
     prepare_title(doc)
     setup_styles(doc)
-    make_header_footer(doc.sections[-1])
     nums = numbering()
     stats = stats or {"pages": "00"}
     first_pre = True
@@ -296,6 +314,12 @@ def build(page_numbers=None, stats=None):
             K._set_run_font(p.add_run("СОДЕРЖАНИЕ"), K.FONT, 14, bold=True)
             pages = page_numbers or {}
             K.toc(doc, [(lvl, t, pages.get(t, "00")) for lvl, t in collect_toc()])
+        elif kind == "h1" and b[1].startswith("ГЛАВА 1"):
+            # с первой главы начинается раздел с колонтитулами
+            sec = doc.add_section(WD_SECTION.NEW_PAGE)
+            setup_body_section(sec)
+            make_header_footer(sec)
+            heading1(doc, b[1], break_before=False)
         elif kind == "h1":
             heading1(doc, b[1])
         elif kind == "h2":
@@ -347,7 +371,8 @@ def build(page_numbers=None, stats=None):
             _, key, cap, headers, rows, widths, size = b[:7]
             opts = b[7] if len(b) > 7 else {}
             table_caption(doc, nums["tab"][key], cap, opts.get("break_before", False))
-            t = K.table(doc, headers, [[prep(c, nums) for c in r] for r in rows], widths, size=min(size, 10.5))
+            center = tuple(range(1, len(headers))) if opts.get("center") else ()
+            t = K.table(doc, headers, [[prep(c, nums) for c in r] for r in rows], widths, size=min(size, 10.5), align_center_cols=center)
             if not opts.get("allow_split"):
                 keep_table_together(t)
         elif kind == "tabcont":
@@ -370,6 +395,7 @@ def build(page_numbers=None, stats=None):
         elif kind == "sources":
             for new, old in enumerate(SRC_ORDER, 1):
                 p = doc.add_paragraph(style="EH Body")
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 K.add_rich(p, f"{new}. {RC.SOURCES[old - 1][1]}", size=12)
         elif kind == "app":
             _, n, title = b
@@ -398,7 +424,7 @@ def to_pdf():
 
 
 def norm(s):
-    return re.sub(r"\s+", " ", s).strip().lower()
+    return re.sub(r"-\s+", "-", re.sub(r"\s+", " ", s)).strip().lower()
 
 
 def page_texts():
